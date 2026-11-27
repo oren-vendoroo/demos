@@ -1,0 +1,1122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' rx='7' fill='%23FFC130'/%3E%3Cpath d='M9 16l5 5 9-10' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>html{box-sizing:border-box;color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}</style>
+<title>Daily Sweep Demo</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: on a phone, one column (greeting and progress, a scrolling list with the open card inline, a tab bar).
+   On a wide screen, the list sits on the left and the open card gets a reading pane on the right. */
+:root{
+  --font:'Geist','Inter',-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+  --bg:#F5F5F5;--card:#FFFFFF;--card2:#FAFAFA;--line:#E9EAEB;--line2:#D5D7DA;
+  --tx:#181D27;--tx2:#414651;--tx3:#535862;--mute:#717680;
+  --btn:#7A5AF8;--btnTx:#FFFFFF;--brandTx:#6941C6;--brandBg:#F9F5FF;--brandBd:#E9D7FE;--tint:#F4F3FF;
+  --okBg:#ECFDF3;--okSolid:#067647;--okSolidTx:#FFFFFF;
+  --scrim:rgba(10,13,18,.35);--nav:#FFFFFF;--focus:#9E77ED;
+  --swClear:#414651;--swLater:#B54708;--swTx:#FFFFFF;
+  --badgeBg:#181D27;--badgeTx:#FFFFFF;--badgeSub:#D5D7DA;--roo:#FFC130;
+  --shadow:0 1px 3px rgba(10,13,18,.1),0 1px 2px -1px rgba(10,13,18,.1);
+  --lift:0 -8px 24px rgba(10,13,18,.12);
+  --approvals-bg:#FFFAEB;--approvals-tx:#B54708;--approvals-bd:#FEDF89;
+  --vendors-bg:#EFF8FF;--vendors-tx:#175CD3;--vendors-bd:#B2DDFF;
+  --residents-bg:#FDF2FA;--residents-tx:#C11574;--residents-bd:#FCCEEE;
+  --closing-bg:#F8F9FC;--closing-tx:#363F72;--closing-bd:#D5D9EB;
+  --emergencies-bg:#FEF3F2;--emergencies-tx:#B42318;--emergencies-bd:#FECDCA;
+  --milestone-bg:#F9F5FF;--milestone-tx:#6941C6;--milestone-bd:#E9D7FE;
+  --property-bg:#F0FDF9;--property-tx:#107569;--property-bd:#99F6E0;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0C0E12;--card:#13161B;--card2:#22262F;--line:#22262F;--line2:#373A41;--tx:#F7F7F7;--tx2:#CECFD2;--tx3:#94979C;--mute:#85888E;--btn:#9B8AFB;--btnTx:#0C0E12;--brandTx:#B692F6;--brandBg:#2C1C5F;--brandBd:#53389E;--tint:#211B3D;--okBg:#053321;--okSolid:#75E0A7;--okSolidTx:#0C0E12;--scrim:rgba(0,0,0,.7);--nav:#13161B;--focus:#B692F6;--swClear:#414651;--swLater:#93370D;--swTx:#FFFFFF;--badgeBg:#22262F;--badgeTx:#FFFFFF;--badgeSub:#CECFD2;--shadow:0 1px 3px rgba(0,0,0,.5);--lift:0 -8px 24px rgba(0,0,0,.5);--approvals-bg:#4E1D09;--approvals-tx:#FEC84B;--approvals-bd:#93370D;--vendors-bg:#102A56;--vendors-tx:#84CAFF;--vendors-bd:#1849A9;--residents-bg:#4E0D30;--residents-tx:#FAA7E0;--residents-bd:#9E165F;--closing-bg:#101323;--closing-tx:#B3B8DB;--closing-bd:#363F72;--emergencies-bg:#55160C;--emergencies-tx:#FDA29B;--emergencies-bd:#912018;--milestone-bg:#2C1C5F;--milestone-tx:#D6BBFB;--milestone-bd:#53389E;--property-bg:#0A2926;--property-tx:#5FE9D0;--property-bd:#125D56;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0C0E12;--card:#13161B;--card2:#22262F;--line:#22262F;--line2:#373A41;--tx:#F7F7F7;--tx2:#CECFD2;--tx3:#94979C;--mute:#85888E;--btn:#9B8AFB;--btnTx:#0C0E12;--brandTx:#B692F6;--brandBg:#2C1C5F;--brandBd:#53389E;--tint:#211B3D;--okBg:#053321;--okSolid:#75E0A7;--okSolidTx:#0C0E12;--scrim:rgba(0,0,0,.7);--nav:#13161B;--focus:#B692F6;--swClear:#414651;--swLater:#93370D;--swTx:#FFFFFF;--badgeBg:#22262F;--badgeTx:#FFFFFF;--badgeSub:#CECFD2;--shadow:0 1px 3px rgba(0,0,0,.5);--lift:0 -8px 24px rgba(0,0,0,.5);--approvals-bg:#4E1D09;--approvals-tx:#FEC84B;--approvals-bd:#93370D;--vendors-bg:#102A56;--vendors-tx:#84CAFF;--vendors-bd:#1849A9;--residents-bg:#4E0D30;--residents-tx:#FAA7E0;--residents-bd:#9E165F;--closing-bg:#101323;--closing-tx:#B3B8DB;--closing-bd:#363F72;--emergencies-bg:#55160C;--emergencies-tx:#FDA29B;--emergencies-bd:#912018;--milestone-bg:#2C1C5F;--milestone-tx:#D6BBFB;--milestone-bd:#53389E;--property-bg:#0A2926;--property-tx:#5FE9D0;--property-bd:#125D56;color-scheme:dark}
+
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--tx);font-family:var(--font);font-size:14px;line-height:20px;-webkit-font-smoothing:antialiased;overflow:hidden}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}
+button,input{font-family:inherit}
+button{cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.scroll{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.tp-approvals{--tbg:var(--approvals-bg);--ttx:var(--approvals-tx);--tbd:var(--approvals-bd)}
+.tp-vendors{--tbg:var(--vendors-bg);--ttx:var(--vendors-tx);--tbd:var(--vendors-bd)}
+.tp-residents{--tbg:var(--residents-bg);--ttx:var(--residents-tx);--tbd:var(--residents-bd)}
+.tp-closing{--tbg:var(--closing-bg);--ttx:var(--closing-tx);--tbd:var(--closing-bd)}
+.tp-emergencies{--tbg:var(--emergencies-bg);--ttx:var(--emergencies-tx);--tbd:var(--emergencies-bd)}
+.tp-milestone{--tbg:var(--milestone-bg);--ttx:var(--milestone-tx);--tbd:var(--milestone-bd)}
+.tp-property{--tbg:var(--property-bg);--ttx:var(--property-tx);--tbd:var(--property-bd)}
+
+@keyframes pop{0%{transform:scale(.5);opacity:0}60%{transform:scale(1.14)}100%{transform:scale(1);opacity:1}}
+@keyframes rise{from{transform:translateY(100%)}to{transform:translateY(0)}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes dot{0%,80%,100%{opacity:.25}40%{opacity:1}}
+
+.app{height:100%;display:flex;flex-direction:column;position:relative;overflow:hidden}
+
+/* top bar, wide screens only */
+.top{display:none;flex:none;align-items:center;gap:20px;min-height:56px;padding-block:8px;background:var(--nav);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600}
+.topnav{display:flex;gap:4px}
+.topnav button{min-height:36px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:var(--tx3);font-size:14px;font-weight:500}
+.topnav button[aria-current="page"]{background:var(--brandBg);color:var(--brandTx);font-weight:600}
+.topright{margin-left:auto;display:flex;align-items:center;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:1px solid var(--line2);border-radius:9999px;background:var(--card);color:var(--tx2);font-size:13px;font-weight:500}
+.iconbtn{width:36px;height:36px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line2);border-radius:10px;background:var(--card);color:var(--tx2)}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--brandBg);color:var(--brandTx);border:1px solid var(--brandBd);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
+
+.cols{flex:1;min-height:0;display:flex;justify-content:center}
+.listcol{flex:1;min-width:0;max-width:560px;min-height:0;display:flex;flex-direction:column}
+.pane{display:none}
+
+.head{flex:none;padding-top:20px;padding-bottom:12px;display:flex;flex-direction:column;gap:12px}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.hello{display:flex;flex-direction:column;gap:2px;min-width:0}
+.hello span{font-size:12px;line-height:18px;color:var(--tx3)}
+.hello h1{font-size:22px;line-height:28px;font-weight:600;letter-spacing:-.01em}
+.week{flex:none;display:flex;gap:4px;align-items:center}
+.week span{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;line-height:1;font-weight:600;border:1.5px solid var(--line2);color:var(--tx3)}
+.week .on{background:var(--okSolid);border-color:var(--okSolid);color:var(--okSolidTx)}
+.week .now{border-color:var(--btn);color:var(--brandTx)}
+.segs{display:flex;gap:4px}
+.segs i{flex:1;height:4px;border-radius:2px;background:var(--line2);transition:background .3s}
+.segs i.on{background:var(--okSolid)}
+.hmeta{display:flex;justify-content:space-between;gap:8px;font-size:12px;line-height:18px;color:var(--tx3);font-variant-numeric:tabular-nums}
+
+.list{flex:1;min-height:0;padding-bottom:20px;display:flex;flex-direction:column;gap:8px}
+.list>*{flex:none}
+.demo{width:100%;min-height:44px;padding:6px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;border:1px solid var(--brandBd);border-radius:12px;background:var(--brandBg);color:var(--tx2);font-size:13px;line-height:18px}
+.demo span{display:inline-flex;align-items:center;gap:8px;min-width:0}
+.demo b{flex:none;color:var(--brandTx);font-weight:600}
+.ghead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:8px 4px 0}
+.ghead h2{font-size:13px;line-height:18px;font-weight:600;color:var(--tx2)}
+.ghead span{font-size:12px;line-height:18px;color:var(--tx3)}
+.linkrow{width:100%;min-height:48px;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;background:transparent;border:1px dashed var(--line2);border-radius:14px;color:var(--tx3);font-size:13px;line-height:18px}
+.linkrow b{flex:none;color:var(--brandTx);font-weight:600}
+.tip{display:flex;align-items:center;gap:8px;padding:0 4px;font-size:12px;line-height:18px;color:var(--tx3)}
+.tip button{flex:none;margin-left:auto;width:32px;height:32px;border:0;background:transparent;color:var(--mute);display:flex;align-items:center;justify-content:center;border-radius:8px}
+
+.done{display:flex;align-items:flex-start;gap:10px;padding:10px 6px 10px 12px;border-radius:12px;background:var(--card2)}
+.done.ok{background:var(--okBg)}
+.done .mark{flex:none;width:22px;height:22px;margin-top:1px;border-radius:50%;background:var(--mute);color:var(--card);display:flex;align-items:center;justify-content:center}
+.done.ok .mark{background:var(--okSolid);color:var(--okSolidTx)}
+.done.in .mark{animation:pop .45s cubic-bezier(.3,1.4,.5,1)}
+.done .txt{flex:1;min-width:0;display:flex;flex-direction:column}
+.done .txt b{font-size:13px;line-height:18px;font-weight:500;color:var(--tx2)}
+.done .txt span{font-size:12px;line-height:18px;color:var(--tx3)}
+.done button{flex:none;min-width:52px;min-height:44px;margin:-10px 0;border:0;background:transparent;color:var(--brandTx);font-size:13px;font-weight:600}
+
+.swrap{position:relative;border-radius:14px;overflow:hidden}
+.swrap.r{background:var(--swClear)}
+.swrap.l{background:var(--swLater)}
+.swlab{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 16px;color:var(--swTx);font-size:13px;line-height:18px;font-weight:600;pointer-events:none}
+.swlab span{display:inline-flex;align-items:center;gap:6px;opacity:0}
+.swrap.r .swlab .a,.swrap.l .swlab .b{opacity:1}
+.row{position:relative;width:100%;min-height:64px;padding:12px;display:flex;align-items:center;gap:12px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;color:var(--tx);touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:transform .2s ease}
+.row .ic{flex:none;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--tbg);color:var(--ttx)}
+.row .rt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.row .rt b{font-size:14px;line-height:20px;font-weight:500}
+.row .rt span{font-size:12px;line-height:18px;color:var(--tx3)}
+.row .chev{flex:none;color:var(--mute)}
+.row.sel{border-color:var(--btn);background:var(--brandBg)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:16px;display:flex;flex-direction:column;gap:12px}
+.card.in{animation:enter .22s ease-out}
+.crow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:2px 8px 2px 6px;border-radius:9999px;font-size:12px;line-height:18px;font-weight:500;background:var(--tbg);color:var(--ttx);border:1px solid var(--tbd)}
+.ref{font-size:12px;line-height:18px;color:var(--tx3);text-align:right}
+.ctitle{display:flex;flex-direction:column;gap:4px}
+.ctitle h3{font-size:17px;line-height:24px;font-weight:600;text-wrap:pretty}
+.ctitle p{font-size:13px;line-height:18px;color:var(--tx3)}
+.take{background:var(--tint);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.say{display:flex;gap:8px;align-items:flex-start}
+.say svg{flex:none}
+.say p{font-size:14px;line-height:20px;color:var(--tx2)}
+.amnote{display:flex;gap:8px;align-items:flex-start}
+.amnote i{flex:none;width:20px;height:20px;border-radius:50%;background:var(--card);color:var(--brandTx);display:flex;align-items:center;justify-content:center;font-size:10px;line-height:1;font-weight:700;font-style:normal}
+.amnote p{font-size:13px;line-height:18px;color:var(--tx2)}
+.range{display:flex;flex-direction:column;gap:8px;padding-top:2px}
+.track{position:relative;height:8px;border-radius:4px;background:var(--card)}
+.track .band{position:absolute;top:0;bottom:0;border-radius:4px;background:var(--brandBd)}
+.track .lim{position:absolute;top:-4px;width:2px;height:16px;background:var(--tx3)}
+.track .pt{position:absolute;top:-4px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--btn);border:2px solid var(--card)}
+.legend{display:flex;flex-wrap:wrap;column-gap:12px;row-gap:2px;font-size:12px;line-height:18px;color:var(--tx3)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend .k1{width:10px;height:10px;border-radius:50%;background:var(--btn)}
+.legend .k2{width:14px;height:6px;border-radius:3px;background:var(--brandBd)}
+.legend .k3{width:2px;height:12px;background:var(--tx3)}
+.cmp{display:flex;flex-direction:column;gap:4px;font-size:12px;line-height:18px}
+.cmp div{display:flex;gap:8px}
+.cmp div+div{padding-top:4px;border-top:1px solid var(--brandBd)}
+.cmp span{flex:1;min-width:0;color:var(--tx2)}
+.cmp span:first-child{flex:1.1;color:var(--tx3)}
+.cmp .hd span{font-weight:600;color:var(--tx3)}
+.cmp .hd span:last-child{color:var(--brandTx)}
+.cmp div:not(.hd) span:last-child{font-weight:600;color:var(--tx)}
+.dots{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.dots div{display:flex;gap:4px}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--btn)}
+.dots span{font-size:12px;line-height:18px;color:var(--tx3)}
+.steps{display:flex;flex-direction:column;gap:4px}
+.steps div{display:flex;gap:10px;font-size:12px;line-height:18px}
+.steps b{flex:none;width:54px;font-weight:400;color:var(--tx3);font-variant-numeric:tabular-nums}
+.steps span{flex:1;min-width:0;color:var(--tx2)}
+.steps.wide b{width:112px}
+.badge{border-radius:10px;background:var(--badgeBg);color:var(--badgeTx);padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.badge .b1{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;line-height:18px;font-weight:600}
+.badge .b1 span{font-size:11px;line-height:16px;font-weight:400;color:var(--badgeSub)}
+.badge .b2{display:flex;flex-direction:column;gap:2px;font-size:14px;line-height:20px}
+.badge .b2 b{font-size:24px;line-height:28px;font-weight:700;letter-spacing:-.02em;color:var(--roo)}
+.badge .b3{display:flex;align-items:center;gap:6px;font-size:11px;line-height:16px;color:var(--badgeSub)}
+
+details.more{border:1px solid var(--line);border-radius:12px;padding:0 12px}
+details.more summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none;cursor:pointer;font-size:13px;font-weight:500;color:var(--tx2)}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary svg{color:var(--mute);transition:transform .15s}
+details.more[open] summary svg{transform:rotate(180deg)}
+details.more .extra{padding-bottom:12px}
+.extra{display:flex;flex-direction:column;gap:12px}
+.extra h4{margin:0 0 4px;font-size:12px;line-height:18px;font-weight:600;color:var(--tx3)}
+.extra ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+.extra li{display:flex;gap:8px;font-size:13px;line-height:18px;color:var(--tx2)}
+.extra li::before{content:"";flex:none;width:5px;height:5px;margin-top:7px;border-radius:50%;background:var(--btn)}
+
+[data-part]{display:flex;flex-direction:column;gap:8px}
+[data-part]:empty{display:none}
+.thread{display:flex;flex-direction:column;gap:8px}
+.bub{max-width:94%;padding:8px 12px;font-size:14px;line-height:20px;overflow-wrap:anywhere}
+.bub.in{animation:enter .2s ease-out}
+.bub.me{align-self:flex-end;max-width:86%;border-radius:14px 14px 4px 14px;background:var(--btn);color:var(--btnTx)}
+.bub.roo{align-self:flex-start;border-radius:4px 14px 14px 14px;background:var(--card2);border:1px solid var(--line);color:var(--tx2)}
+.bub.wait{display:flex;gap:4px;padding:12px}
+.bub.wait i,.busy i{width:6px;height:6px;border-radius:50%;background:var(--tx3);animation:dot 1s infinite}
+.bub.wait i:nth-child(2),.busy i:nth-child(2){animation-delay:.15s}
+.bub.wait i:nth-child(3),.busy i:nth-child(3){animation-delay:.3s}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--tx2);font-size:14px;font-weight:500}
+.btn.solid{border-color:var(--btn);background:var(--btn);color:var(--btnTx);font-weight:600}
+.btn.big{width:100%;min-height:48px;font-size:15px;box-shadow:inset 0 0 0 1px rgba(10,13,18,.18),inset 0 -2px 0 rgba(10,13,18,.05),0 1px 2px rgba(10,13,18,.05)}
+.follow{display:flex;flex-wrap:wrap;gap:8px}
+.follow .btn{font-weight:600}
+.main{display:flex;flex-direction:column;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips .btn{flex:1 1 auto;padding:0 12px}
+.tries{display:none;flex-direction:column;align-items:flex-start;gap:6px}
+.card.focus .tries{display:flex}
+.tries small{font-size:12px;line-height:18px;color:var(--tx3)}
+.tries button{min-height:44px;padding:6px 12px;border-radius:0 10px 10px 10px;border:1px solid var(--brandBd);background:var(--brandBg);color:var(--brandTx);font-size:14px;line-height:20px;font-weight:500;text-align:left}
+.note{display:flex;align-items:center;gap:4px;border:1px solid var(--line2);border-radius:12px;padding:3px 3px 3px 12px;background:var(--card)}
+.note:focus-within{border-color:var(--btn)}
+.note input{flex:1;min-width:0;height:44px;border:0;outline:0;background:transparent;color:var(--tx);font-size:16px}
+.note input::placeholder{color:var(--tx3)}
+.note button{flex:none;width:44px;height:44px;border:0;border-radius:10px;background:transparent;color:var(--tx3);display:flex;align-items:center;justify-content:center}
+.note button[type="submit"]{background:var(--btn);color:var(--btnTx)}
+.foot{display:flex;gap:4px;margin:-4px -8px -8px}
+.foot button{flex:1;min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--tx3);font-size:13px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:6px}
+.foot kbd{display:none}
+
+.clear{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px 20px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.clear.in{animation:enter .25s ease-out}
+.clear .big{width:56px;height:56px;border-radius:50%;background:var(--okSolid);color:var(--okSolidTx);display:flex;align-items:center;justify-content:center}
+.clear.in .big{animation:pop .55s cubic-bezier(.3,1.4,.5,1)}
+.clear h2{font-size:20px;line-height:28px;font-weight:600}
+.clear .c1{font-size:14px;line-height:20px;color:var(--tx2)}
+.clear .c2{font-size:13px;line-height:18px;color:var(--tx3);max-width:44ch}
+.busy{display:flex;align-items:center;gap:10px;min-height:44px;font-size:13px;line-height:18px;color:var(--tx3)}
+.busy span{display:flex;gap:4px}
+.linkbtn{min-height:44px;padding:0 14px;border:0;border-radius:10px;background:transparent;color:var(--tx3);font-size:13px;font-weight:500}
+.handled{margin-top:8px;padding:14px 16px;border-radius:14px;border:1px dashed var(--line2);display:flex;flex-direction:column;gap:8px}
+.handled h2{font-size:13px;line-height:18px;font-weight:600;color:var(--tx2)}
+.handled div{display:flex;gap:8px}
+.handled p{flex:1;display:flex;flex-direction:column;font-size:12px;line-height:18px;color:var(--tx3)}
+.handled b{font-size:20px;line-height:28px;font-weight:600;color:var(--tx);font-variant-numeric:tabular-nums}
+
+.tabs{flex:none;display:flex;gap:4px;border-top:1px solid var(--line);background:var(--nav);padding-top:6px;padding-bottom:10px;padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))}
+.tabs button{flex:1;min-height:48px;border:0;border-radius:10px;background:transparent;color:var(--tx3);font-size:11px;line-height:16px;font-weight:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.tabs button[aria-current="page"]{color:var(--brandTx);font-weight:600}
+
+.stub{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding-block:24px}
+.stub h2{font-size:20px;line-height:28px;font-weight:600}
+.stub p{max-width:44ch;color:var(--tx3)}
+
+.sheetwrap{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.scrim{position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;background:var(--scrim);animation:fade .2s ease-out}
+.sheet{position:relative;width:100%;max-width:560px;max-height:92%;overflow-y:auto;background:var(--card);border-radius:24px 24px 0 0;box-shadow:var(--lift);padding:10px 16px 24px;display:flex;flex-direction:column;gap:8px}
+.sheet>*{flex:none}
+.sheet.in{animation:rise .28s cubic-bezier(.2,.8,.2,1)}
+.grab{align-self:center;width:36px;height:4px;border-radius:2px;background:var(--line2)}
+.sheet h2{margin-top:6px;font-size:17px;line-height:24px;font-weight:600}
+.sheet .sn{margin-bottom:4px;font-size:13px;line-height:18px;color:var(--tx3)}
+.opt{width:100%;min-height:56px;padding:8px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--tx);text-align:left;display:flex;flex-direction:column;justify-content:center}
+.opt b{font-size:15px;line-height:22px;font-weight:500}
+.opt span{font-size:12px;line-height:18px;color:var(--tx3)}
+.cancel{min-height:44px;border:0;background:transparent;color:var(--tx3);font-size:14px;font-weight:600}
+.about p{font-size:14px;line-height:20px;color:var(--tx2)}
+.about ol{margin:4px 0;padding:0;list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:8px}
+.about li{counter-increment:n;display:flex;gap:10px;font-size:14px;line-height:20px;color:var(--tx2)}
+.about li::before{content:counter(n);flex:none;width:20px;height:20px;border-radius:50%;background:var(--brandBg);color:var(--brandTx);border:1px solid var(--brandBd);font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.about .arow{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.about .arow .btn{flex:1 1 auto}
+.wideonly{display:none}
+
+@media (min-width:900px){
+  .top{display:flex;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+  .tabs,.demo,.tip,.narrowonly{display:none}
+  .wideonly{display:revert}
+  .cols{display:grid;grid-template-columns:minmax(340px,420px) minmax(0,1fr);justify-content:stretch;width:100%;max-width:1280px;margin:0 auto}
+  .listcol{max-width:none;border-right:1px solid var(--line)}
+  .head,.list{padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:20px}
+  .pane{display:flex;flex-direction:column;gap:16px;min-height:0;padding:24px 32px 40px;padding-right:max(32px,env(safe-area-inset-right,0px))}
+  .pane>*{flex:none;width:100%;max-width:720px}
+  .card.wide{padding:24px;gap:16px}
+  .card.wide .ctitle h3{font-size:22px;line-height:30px;letter-spacing:-.01em}
+  .card.wide .ctitle p{font-size:14px;line-height:20px}
+  .card.wide .take{padding:16px}
+  .card.wide .say p{font-size:15px;line-height:22px}
+  .card.wide .extra{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px 24px}
+  .card.wide .main{flex-direction:row;flex-wrap:wrap;align-items:center}
+  .card.wide .btn.big{width:auto;padding:0 20px}
+  .card.wide .chips .btn{flex:0 1 auto}
+  .card.wide .badge{max-width:440px;padding:20px 22px;gap:14px}
+  .card.wide .badge .b2 b{font-size:34px;line-height:38px}
+  .card.wide .foot{margin:-4px 0 -8px;justify-content:flex-start}
+  .card.wide .foot button{flex:none;padding:0 12px}
+  .foot kbd{display:inline-block;min-width:18px;padding:0 4px;border:1px solid var(--line2);border-radius:4px;font-family:inherit;font-size:11px;line-height:16px;color:var(--tx3)}
+  .keys{font-size:12px;line-height:18px;color:var(--tx3)}
+  .empty{padding:40px 0;color:var(--tx3)}
+  .sheetwrap{justify-content:center}
+  .sheet{max-width:440px;border-radius:20px;padding:20px}
+  .sheet.in{animation:enter .2s ease-out}
+  .grab{display:none}
+  .sheet h2{margin-top:0}
+  .row:hover{border-color:var(--line2)}
+  .row.sel:hover{border-color:var(--btn)}
+  .btn:hover,.opt:hover,.pill:hover,.iconbtn:hover{border-color:var(--mute)}
+  .btn.solid:hover{border-color:var(--btn);filter:brightness(1.06)}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+  <header class="top">
+    <div class="brand"><span id="logo"></span><span>Daily Sweep</span></div>
+    <nav class="topnav" aria-label="Main" id="topnav"></nav>
+    <div class="topright">
+      <button type="button" class="pill" data-act="about" id="aboutbtn"></button>
+      <button type="button" class="iconbtn" data-act="theme" id="themebtn" aria-label="Switch between light and dark"></button>
+      <span class="avatar" aria-label="Maya Reyes">MR</span>
+    </div>
+  </header>
+  <div class="cols" id="cols">
+    <section class="listcol" aria-label="Today's sweep">
+      <div class="head gut" id="head"></div>
+      <div class="list scroll gut" id="list"></div>
+    </section>
+    <section class="pane scroll" id="pane" aria-label="The open card"></section>
+  </div>
+  <div class="stub gut" id="stub" hidden></div>
+  <nav class="tabs" aria-label="Main" id="tabs"></nav>
+  <div id="sheet"></div>
+</div>
+
+<script>
+(function () {
+"use strict";
+
+var once = "Just this once";
+var rephrase = { label: "Let me rephrase", clear: true };
+
+/* Everything below is invented for the demo: the company, the people, the vendors and the numbers. */
+var ITEMS = [
+  { id: "wh", type: "decide", topic: "approvals", mins: 0.5, ref: "Work order 18422",
+    title: "Approve $640 to replace a water heater valve?",
+    sub: "218 Maple St, Unit 4B · no hot water since yesterday",
+    short: "218 Maple St · waiting 3 hours",
+    take: "I would approve. $640 is typical for this job, and Apex Plumbing can do it today.",
+    ev: { kind: "range", bandL: "30%", bandW: "47.5%", limL: "25%", dotL: "60%", quote: "This quote $640", usual: "Usual $520 to $710", limit: "Your limit $500" },
+    then: ["Apex Plumbing is booked for 2 to 4 pm today", "The resident gets the time by text", "The owner sees the $640 on this month's statement"],
+    log: [["Yesterday 3:20 pm", "Resident reported no hot water"], ["Yesterday 4:05 pm", "Apex Plumbing accepted the job"], ["Today 7:30 am", "Plumber on site. The gas valve has failed. Quote $640"], ["Today 7:40 am", "Over your $500 limit, so I asked you"]],
+    primary: { label: "Approve $640", done: "Approved. Apex is booked for 2 to 4 pm today and the resident knows." },
+    chips: [
+      { label: "Get a second quote", ask: "I can ask Rapid Rooter. A second quote usually takes a day, and the resident has no hot water. Wait for it?", opts: [
+        { label: "Wait a day", done: "Asked Rapid Rooter for a quote. The resident knows an update comes tomorrow." },
+        { label: "Approve Apex now", done: "Approved. Apex is booked for 2 to 4 pm today and the resident knows." } ] },
+      { label: "Ask the owner first", done: "Sent to the owner with the quote and photos. I will remind them tomorrow at 9 am." } ],
+    tries: [
+      { label: "Why this price?", reply: "Parts are $310 and labor is 2.5 hours at $132. Your last 6 valve replacements cost $520 to $710, so this one is typical." },
+      { label: "Approve, and under $750 just do it next time", reply: "Approving this one. I can also save that as a rule: plumbing repairs up to $750 go ahead without asking. You approved 9 of 9 like this since September.", opts: [
+        { label: "Save the rule", done: "Approved, and saved as a rule: plumbing repairs up to $750 go ahead without asking. About 3 fewer questions a week." },
+        { label: once, done: "Approved. Apex is booked for 2 to 4 pm today and the resident knows." } ] } ],
+    laterNote: "The resident is waiting on this one. I will tell them a decision is coming.",
+    laterTail: " The resident knows a decision is coming." },
+
+  { id: "silent", type: "decide", topic: "vendors", mins: 0.5, ref: "3 work orders",
+    title: "No reply from Comfort Air on 3 jobs since Monday. Move them to Polar HVAC?",
+    sub: "Three residents have been waiting 3 days for a time",
+    short: "3 work orders · waiting 3 days",
+    take: "I would move them. I asked Comfort Air 4 times, and Polar HVAC can take all three this week.",
+    ev: { kind: "steps", steps: [["18390", "Furnace not igniting, 77 Oak Ave"], ["18402", "Thermostat blank, 5 Elm St, Unit 1"], ["18411", "Noisy blower, 140 Lake Rd"]] },
+    then: ["Polar HVAC gets all 3 jobs with the photos and notes", "Each resident gets a new time window today", "Comfort Air is told, and stays on your list for other jobs"],
+    log: [["Mon 9:10 am", "Comfort Air accepted all 3 jobs"], ["Mon 2:00 pm", "Asked for time windows by text. No reply"], ["Tue 9:00 am", "Asked again by text. No reply"], ["Tue 3:30 pm", "Called the office. Left a voicemail"], ["Wed 9:00 am", "Third text. Polar HVAC confirmed it can take them"]],
+    primary: { label: "Move all 3", done: "Moved. Polar HVAC has all 3 jobs, the residents have new time windows, and Comfort Air has been told." },
+    chips: [
+      { label: "Give them until noon", done: "Comfort Air has until noon. If there is no schedule by then I will move all 3 and tell you." },
+      { label: "Only the furnace", done: "Moved the furnace job to Polar HVAC. The other 2 stay with Comfort Air until tomorrow." } ],
+    tries: [
+      { label: "What did Comfort Air say?", reply: "Nothing since Monday. They accepted all 3 jobs within an hour, then did not answer 3 texts and one call about scheduling." },
+      { label: "Move them, and do this after 2 days of silence from now on", reply: "Moving all 3. Save that as a rule: when a vendor accepts a job and then goes quiet for 2 days, I move it to your next vendor and tell you after?", opts: [
+        { label: "Save the rule", done: "Moved all 3, and saved as a rule: after 2 days of silence I move the job to your next vendor and tell you after." },
+        { label: once, done: "Moved. Polar HVAC has all 3 jobs and the residents have new time windows." } ] } ],
+    laterNote: "Three residents are waiting. I will tell them a new time is coming.",
+    laterTail: " The residents know an update is coming." },
+
+  { id: "close", type: "decide", topic: "closing", mins: 0.5, ref: "4 work orders",
+    title: "4 work orders look finished. Close them?",
+    sub: "The work is done. Each is missing one thing I usually wait for",
+    short: "4 work orders · nothing urgent",
+    take: "I would close all 4. Nothing more is needed on three of them, and I will keep chasing the one invoice.",
+    ev: { kind: "steps", steps: [["18344", "Disposal replaced. Invoice in, no photo"], ["18351", "Your team fixed the gate itself"], ["18360", "Resident says the leak stopped. No invoice yet"], ["18301", "Dripping faucet. No reply after 4 tries"]] },
+    then: ["All 4 close and the residents are told", "I keep chasing the invoice for 18360", "Any of them reopens if the resident writes back"],
+    primary: { label: "Close all 4", done: "Closed all 4. Residents have been told, and I am still chasing the invoice for 18360." },
+    chips: [
+      { label: "Let me pick", ask: "Which one should stay open?", opts: [
+        { label: "18360, until the invoice", done: "Closed 3. Work order 18360 stays open until the invoice arrives." },
+        { label: "18301, try once more", done: "Closed 3. I will try the resident at 12 Pine Ct once more on Monday." } ] },
+      { label: "Keep all on hold", done: "All 4 stay on hold for a week. I will not ask about them before then." } ],
+    tries: [
+      { label: "Why not close these yourself?", reply: "Your rules say a work order needs an invoice and a photo before it closes. Each of these is missing one, so I ask." },
+      { label: "Close them, and stop asking once the resident confirms it is fixed", reply: "Closing all 4. Save that as a rule: when the resident confirms the fix I close without waiting for a photo, and keep chasing any invoice?", opts: [
+        { label: "Save the rule", done: "Closed all 4, and saved as a rule: a resident's confirmation is enough to close. I keep chasing invoices." },
+        { label: once, done: "Closed all 4. Residents have been told, and I am still chasing the invoice for 18360." } ] } ],
+    laterNote: "Nothing here is urgent. They stay open until you decide.", laterTail: "" },
+
+  { id: "volt", type: "teach", topic: "vendors", mins: 0.75, ref: "Electrical vendors",
+    title: "Make Volt Pros your first choice for electrical?",
+    sub: "Bright Electric is first today. It said no or went quiet on 5 of your last 12 jobs",
+    short: "12 electrical jobs in 4 weeks",
+    take: "I would switch. Volt Pros took every job I sent and replies within the hour. Residents score both about the same.",
+    ev: { kind: "compare", aName: "Bright Electric", bName: "Volt Pros", rows: [["Jobs taken", "7 of 12", "9 of 9"], ["Time to reply", "9 hours", "40 minutes"], ["Resident score", "74 of 100", "78 of 100"]] },
+    then: ["New electrical jobs go to Volt Pros first", "Bright Electric becomes the backup", "Jobs Bright already has stay with Bright"],
+    primary: { label: "Make Volt Pros first", done: "Done. New electrical jobs go to Volt Pros first, and Bright Electric is the backup." },
+    chips: [
+      { label: "Try it for 30 days", done: "Volt Pros is first until December 26. I will show you how it went, and you can keep it or switch back." },
+      { label: "Keep Bright first", done: "Kept. I will not raise this again unless Bright turns down more jobs." } ],
+    tries: [
+      { label: "Which jobs did Bright miss?", reply: "Five since late October. Two it turned down as too busy. Three it accepted and then went quiet for 2 days or more, so I moved them. Each added at least a day for the resident." },
+      { label: "Switch, but keep Bright for the Oak Ave buildings", reply: "So: Volt Pros first for electrical everywhere except the Oak Ave buildings, where Bright Electric stays first. Is that right?", opts: [
+        { label: "Yes, save it", done: "Saved. Volt Pros is first for electrical, except at the Oak Ave buildings where Bright Electric stays first." }, rephrase ] } ] },
+
+  { id: "heat", type: "teach", topic: "emergencies", mins: 0.75, ref: "No-heat calls",
+    title: "Send a vendor for no-heat calls without asking you first?",
+    sub: "You said yes all 8 times this fall. Each wait added about 50 minutes",
+    short: "8 no-heat calls this fall",
+    take: "I would stop asking. I will still tell you right after each one, and I will keep to your $500 limit.",
+    ev: { kind: "dots", n: 8, caption: "8 of 8 times your answer was to send someone" },
+    then: ["A vendor is sent as soon as a no-heat call comes in", "You get a note right after each one", "Repairs over your $500 limit still wait for you"],
+    primary: { label: "Yes, stop asking", done: "Saved. No-heat calls get a vendor right away and you get a note after. About 2 fewer questions a week in winter." },
+    chips: [
+      { label: "Only below 50°F outside", done: "Saved. Below 50°F outside I send a vendor right away. Above that I still ask you first." },
+      { label: "Keep asking me", done: "Kept. I will ask before every no-heat dispatch." } ],
+    tries: [
+      { label: "What did those 8 cost?", reply: "$2,960 in total, $370 on average. The highest was $480 for an igniter, so none went over your $500 limit." },
+      { label: "Yes, but call me if it is over $400", reply: "So: send a vendor for no-heat calls right away, and call you before any repair over $400. Is that right?", opts: [
+        { label: "Yes, save it", done: "Saved. No-heat calls get a vendor right away, and I call you before any repair over $400." }, rephrase ] } ] },
+
+  { id: "jordan", type: "fyi", topic: "residents", mins: 0.25, ref: "Work order 18266",
+    title: "A resident at 31 Cedar St is very frustrated",
+    sub: "Jordan Ellis, Unit 2A · third visit for the same dishwasher leak",
+    short: "31 Cedar St · third visit, same leak",
+    take: "I booked a different vendor for tomorrow at 9 am and told Jordan. A short call from you would help.",
+    ev: { kind: "steps", steps: [["Nov 5", "Hose replaced"], ["Nov 14", "Leak came back. Door seal replaced"], ["Nov 25", "Leak came back. “I am done taking days off work for this.”"]] },
+    primary: { label: "Got it", done: "Noted. I will tell you how tomorrow's visit goes." },
+    chips: [
+      { label: "Remind me to call at 2 pm", done: "Reminder set for 2 pm, with Jordan's number and the history." },
+      { label: "Send an apology from me", ask: "Draft: “Jordan, I am sorry this has taken three visits. A different vendor comes tomorrow at 9 am, and I will check in with you after. Maya”. Send it?", opts: [
+        { label: "Send it", done: "Sent to Jordan from you. I will tell you if there is a reply." }, rephrase ] } ],
+    tries: [
+      { label: "Why did the first two repairs fail?", reply: "The first vendor replaced the hose, then the door seal. The leak is at the pump, which neither visit checked. Tomorrow's vendor has the photos and both invoices." },
+      { label: "Give Jordan a $50 credit", reply: "So: add a $50 rent credit for Jordan Ellis and tell them it is for the repeat visits. Go ahead?", opts: [
+        { label: "Go ahead", done: "$50 credit requested in your property software, and Jordan has been told." }, rephrase ] } ] },
+
+  { id: "pipe", type: "fyi", topic: "emergencies", mins: 0.25, ref: "Work order 18433",
+    title: "Handled overnight: burst pipe at 9 Birch Ln",
+    sub: "Reported at 1:12 am · repaired by 3:05 am",
+    short: "9 Birch Ln · nothing needed from you",
+    take: "Nothing needed from you. The owner has not been told yet, and the drywall will need a quote.",
+    ev: { kind: "steps", steps: [["1:12 am", "Resident called. I walked them through shutting off the water"], ["1:24 am", "Apex Plumbing accepted"], ["2:10 am", "Plumber on site"], ["3:05 am", "Pipe repaired, $410"]] },
+    primary: { label: "Got it", done: "Noted. I will bring you the drywall quote when it arrives." },
+    chips: [ { label: "Tell the owner", done: "Owner update sent with photos, the $410 invoice and the next step." } ],
+    tries: [
+      { label: "Was anything damaged?", reply: "About 4 square feet of drywall under the kitchen sink and one cabinet shelf. Photos are in the work order. Nothing reached the unit below." },
+      { label: "Get the drywall quote from Harbor Handyman", reply: "So: ask Harbor Handyman for the drywall quote on this one. Go ahead?", opts: [
+        { label: "Go ahead", done: "Asked Harbor Handyman for a drywall quote. I will bring it to you when it arrives." }, rephrase ] } ] },
+
+  { id: "top3", type: "win", topic: "milestone", optional: true, mins: 0, ref: "Last 30 days",
+    title: "You are 3rd in Colorado for resident satisfaction",
+    sub: "Up from 9th in September, among 41 property managers",
+    short: "Something to be proud of",
+    take: "Residents praise your fast replies most. This is worth telling owners and prospects about.",
+    ev: { kind: "badge", client: "Harbor Property Group", period: "November 2026", big: "Top 3 in Colorado", line: "for resident satisfaction", by: "Ranked by Vendoroo" },
+    note: "Sam Rivera, your account manager: “Well earned. Your reply times did this.”", noteBy: "SR",
+    primary: { label: "Post it", sheet: "post" },
+    chips: [
+      { label: "See the caption", ask: "Caption: “Proud of our team. Harbor Property Group ranked in the top 3 in Colorado for resident satisfaction this month. Thank you to our residents and to the vendors who show up for them.” Post with this?", opts: [
+        { label: "Post with this", sheet: "post" }, rephrase ] },
+      { label: "Thank the team", done: "Thank-you sent from you to Dana, Luis and your 3 best-scored vendors, with the ranking." } ],
+    tries: [
+      { label: "How is this ranked?", reply: "By the average resident score on finished work orders over the last 30 days, among the 41 property managers in Colorado with at least 50 scored work orders. Yours is 81 of 100 across 212. No other company is named." },
+      { label: "Make the caption about our maintenance team", reply: "New caption: “Our maintenance team just put Harbor Property Group in the top 3 in Colorado for resident satisfaction. Proud of every one of them.” Post with this?", opts: [
+        { label: "Post with this", sheet: "post" }, rephrase ] } ],
+    laterNote: "It is optional and does not count toward your sweep.", laterTail: "" },
+
+  { id: "pay", type: "decide", extra: "more", optional: true, topic: "approvals", mins: 0, ref: "Work order 18350",
+    title: "Move-in cleaning at 22 Ash Ct: bill the owner or the resident?",
+    sub: "$240 · the lease bills the resident only if the unit was left dirty",
+    short: "22 Ash Ct · $240",
+    take: "I would bill the owner. The move-out photos show a clean unit, so the lease clause does not apply.",
+    ev: { kind: "none" },
+    primary: { label: "Bill the owner", done: "Billed to the owner with the move-out photos attached." },
+    chips: [
+      { label: "Bill the resident", done: "Charged to the resident, with the lease clause quoted in the notice." },
+      { label: "Split it", done: "Split evenly. Both got a note with the reason." } ],
+    tries: [
+      { label: "What do the photos show?", reply: "Six move-out photos from October 30 are in the work order. The kitchen and both bathrooms look clean. The oven was not photographed." },
+      { label: "Owner pays, and always when the photos look clean", reply: "Billing the owner. Save that as a rule: move-in cleaning goes to the owner when the move-out photos show a clean unit?", opts: [
+        { label: "Save the rule", done: "Billed to the owner, and saved as a rule: move-in cleaning goes to the owner when the move-out photos look clean." },
+        { label: once, done: "Billed to the owner with the move-out photos attached." } ] } ],
+    laterNote: "Nothing is waiting on this except the invoice.", laterTail: "" },
+
+  { id: "hold", type: "decide", extra: "more", optional: true, topic: "closing", mins: 0, ref: "Work order 17902",
+    title: "On hold for 2 months: the fence at 8 Grove St. Keep holding?",
+    sub: "Held on September 24, waiting for the owner's insurance claim",
+    short: "8 Grove St · on hold since September",
+    take: "I would hold it until the claim is settled, and stop asking you about it each week.",
+    ev: { kind: "none" },
+    primary: { label: "Hold until the claim settles", done: "On hold until the owner confirms the claim. I check with the owner on the 1st of each month and will not ask you before then." },
+    chips: [
+      { label: "Close it", done: "Closed. The owner and the resident know how to reopen it." },
+      { label: "Ask the owner now", done: "Asked the owner for an update on the claim. I will bring you the answer." } ],
+    tries: [
+      { label: "What is the claim waiting on?", reply: "The owner filed on September 20. The adjuster visited on October 9 and no decision has been sent. The owner last wrote on October 28." },
+      { label: "Hold it, and stop the weekly check-ins on held jobs", reply: "Holding it. Save that as a rule: a job on hold gets a date or an event, and I do not ask about it before then?", opts: [
+        { label: "Save the rule", done: "On hold, and saved as a rule: every hold has a date or an event, and I do not ask before it." },
+        { label: once, done: "On hold until the owner confirms the claim." } ] } ],
+    laterNote: "It stays on hold either way.", laterTail: "" },
+
+  { id: "dish", type: "decide", extra: "more", optional: true, topic: "vendors", mins: 0, ref: "Work order 18372",
+    title: "The tech says replace the dishwasher at 60 Park Rd. Get a replacement quote?",
+    sub: "11 years old · second repair this year",
+    short: "60 Park Rd · tech recommends replacing",
+    take: "I would get the quote. Two repairs this year cost $410, and a new one installed is usually $650 to $800.",
+    ev: { kind: "none" },
+    primary: { label: "Get a replacement quote", done: "Asked Home Appliance Co for a replacement quote. I will bring it to you with the owner's limit." },
+    chips: [
+      { label: "Repair it once more", done: "Told the tech to repair it. I will raise it again if it fails within 90 days." },
+      { label: "Ask the owner first", done: "Sent to the owner with the tech's note and both repair invoices." } ],
+    tries: [
+      { label: "What exactly failed?", reply: "The drain pump, for the second time. The tech says the tub seal is also worn and parts for this model are hard to get." },
+      { label: "Quote it, and always quote a replacement after 2 repairs in a year", reply: "Getting the quote. Save that as a rule: after 2 repairs on one appliance in a year, I ask for a replacement quote with the next repair?", opts: [
+        { label: "Save the rule", done: "Quote requested, and saved as a rule: after 2 repairs in a year I get a replacement quote with the next one." },
+        { label: once, done: "Asked Home Appliance Co for a replacement quote." } ] } ],
+    laterNote: "The resident has a working dishwasher for now.", laterTail: "" },
+
+  { id: "eta", type: "teach", extra: "found", optional: true, topic: "residents", mins: 0, ref: "This week's messages",
+    title: "Text residents a time window as soon as a vendor accepts?",
+    sub: "11 residents asked when someone is coming this week",
+    short: "11 residents asked for a time",
+    take: "I would send it. Today I wait for the vendor to confirm a slot, which takes about a day.",
+    ev: { kind: "dots", n: 11, caption: "11 of 38 residents with a visit asked" },
+    primary: { label: "Yes, send a window", done: "Saved. Residents get a time window as soon as a vendor accepts, and a firm time once it is booked." },
+    chips: [
+      { label: "Only for urgent jobs", done: "Saved. Urgent jobs get a time window as soon as a vendor accepts." },
+      { label: "Keep it as it is", done: "Kept. Residents hear from me once a slot is confirmed." } ],
+    tries: [
+      { label: "What would the text say?", reply: "“Apex Plumbing has your request and expects to come Thursday between 1 and 5 pm. I will confirm the exact time as soon as it is booked.”" },
+      { label: "Yes, but call it expected, not a promise", reply: "So: send the window right after a vendor accepts, worded as expected and not confirmed. Is that right?", opts: [
+        { label: "Yes, save it", done: "Saved. Residents get an expected window right after a vendor accepts." }, rephrase ] } ] },
+
+  { id: "lake", type: "fyi", extra: "found", optional: true, topic: "property", mins: 0, ref: "140 Lake Rd",
+    title: "Three plumbing jobs at 140 Lake Rd in two weeks",
+    sub: "Three different units, all slow drains",
+    short: "140 Lake Rd · 3 jobs in 2 weeks",
+    take: "This looks like the main line, not three separate clogs. A camera inspection costs about $250.",
+    ev: { kind: "steps", steps: [["Nov 12", "Unit 2, kitchen drain, $160"], ["Nov 19", "Unit 5, tub drain, $145"], ["Nov 24", "Unit 3, kitchen drain, $160"]] },
+    primary: { label: "Got it", done: "Noted. I will tell you if a fourth one comes in." },
+    chips: [
+      { label: "Get an inspection quote", done: "Asked Apex Plumbing for a camera inspection quote. I will bring it to you with the 3 invoices." },
+      { label: "Tell the owner", done: "Owner update sent with the 3 invoices and the suggestion to inspect the main line." } ],
+    tries: [
+      { label: "Who did the three jobs?", reply: "Apex Plumbing did all three. On the last invoice the tech wrote that the clog sat further down the line than usual." },
+      { label: "Get the quote and send it straight to the owner", reply: "So: ask Apex for a camera inspection quote and send it to the owner with the 3 invoices. Go ahead?", opts: [
+        { label: "Go ahead", done: "Quote requested. It goes to the owner with the 3 invoices as soon as it arrives." }, rephrase ] } ] },
+
+  { id: "freeze", type: "teach", extra: "found", optional: true, topic: "property", mins: 0, ref: "Seasonal",
+    title: "Get furnace checks booked before the first freeze?",
+    sub: "9 of your buildings had no heating service this year",
+    short: "First freeze forecast for December 3",
+    take: "I would. Last winter 6 of your 8 no-heat calls came from buildings with no service that year.",
+    ev: { kind: "dots", n: 6, caption: "6 of 8 no-heat calls, unserviced buildings" },
+    primary: { label: "Get quotes for all 9", done: "Asked Polar HVAC to quote 9 furnace checks. I will bring you the quote with each owner's share." },
+    chips: [
+      { label: "Only the 4 oldest", done: "Asked Polar HVAC to quote the 4 oldest furnaces. I will bring you the quote." },
+      { label: "Not this year", done: "Skipped. I will raise it again next October, earlier in the season." } ],
+    tries: [
+      { label: "What does a check cost?", reply: "Your last ones were $95 to $120 a unit. For the 9 buildings that is about $2,300 in total, billed to each owner." },
+      { label: "Yes, and do this every October from now on", reply: "Getting the quotes. Save that as a rule: each October I get quotes for furnace checks on buildings with no service that year?", opts: [
+        { label: "Save the rule", done: "Quotes requested, and saved as a rule: each October I get quotes for furnace checks on buildings with no service that year." },
+        { label: once, done: "Asked Polar HVAC to quote 9 furnace checks." } ] } ] }
+];
+
+var TOPIC = {
+  approvals: ["Approvals", "M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"],
+  vendors: ["Vendors", "M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"],
+  residents: ["Residents", "M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"],
+  closing: ["Closing out", "M22 11.08V12a10 10 0 1 1-5.93-9.14M22 4L12 14.01l-3-3"],
+  emergencies: ["Emergencies", "M13 2L3 14h9l-1 8 10-12h-9l1-8z"],
+  milestone: ["Milestone", "M12 15a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM8.21 13.89L7 23l5-3 5 3-1.21-9.12"],
+  property: ["Properties", "M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 22V12h6v10"]
+};
+var GROUP = { decide: "Needs your call", more: "More open questions", teach: "Teach Roo", fyi: "Good to know", found: "Found just now", win: "Worth celebrating" };
+var P = {
+  check: "M20 6L9 17l-5-5", clock: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 6v6l4 2",
+  share: "M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M8.5 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM20 8v6M23 11h-6",
+  x: "M18 6L6 18M6 6l12 12", down: "M6 9l6 6 6-6", right: "M5 12h14M12 5l7 7-7 7",
+  mic: "M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3zM19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8",
+  up: "M12 19V5M5 12l7-7 7 7",
+  today: "M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11",
+  chat: "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z",
+  info: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16v-4M12 8h.01",
+  sun: "M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42",
+  moon: "M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"
+};
+function ico(d, size, sw) {
+  return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (sw || 2) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"></path></svg>';
+}
+function roo(size) {
+  return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 32 32" fill="none" role="img" aria-label="Roo"><rect x="1" y="1" width="30" height="30" rx="7" fill="#FFC130"></rect><path fill-rule="evenodd" clip-rule="evenodd" d="M10.903 14.79C10.0919 14.79 9.43433 15.4573 9.43433 16.2804V17.3886C9.43433 18.2117 10.0919 18.879 10.903 18.879H20.299C21.1101 18.879 21.7677 18.2117 21.7677 17.3886V16.2804C21.7677 15.4573 21.1101 14.79 20.299 14.79H10.903ZM10.7366 15.4116C10.8768 15.2673 11.0887 15.4423 11.0274 15.6351C10.9065 16.0153 10.8425 16.4117 10.8425 16.8192C10.8425 17.2266 10.9065 17.623 11.0274 18.0032C11.0887 18.196 10.8768 18.371 10.7366 18.2268C10.3443 17.823 10.0838 17.3392 10.0838 16.8192C10.0838 16.2991 10.3443 15.8153 10.7366 15.4116Z" fill="white"></path><path d="M24.5303 8.1649C19.4794 8.43648 17.7049 9.30455 17.2441 12.685H14.2678C13.7678 8.80723 11.3291 6.3583 7.00542 6C6.91813 9.48735 7.86367 12.0964 11.3628 14.0172H20.1253C24.0013 13.8035 24.7524 12.3171 24.5303 8.1649Z" fill="white"></path><path d="M11.0171 19.6523V21.1003C11.0171 21.6932 11.1068 22.2884 11.3551 22.8251C11.9357 24.0803 12.6933 24.8551 14.1628 25.1143C14.5233 25.1779 14.9948 25.1413 15.3288 24.7353C15.3902 24.6607 15.4162 24.5637 15.4162 24.4665V22.8697C14.5315 22.4706 13.0569 21.0241 14.1137 21.0241H15.4162H16.2344H17.5369C18.5937 21.0241 17.1191 22.4706 16.2344 22.8697V24.4665C16.2344 24.5637 16.2604 24.6607 16.3217 24.7353C16.6558 25.1413 17.1273 25.1779 17.4878 25.1143C18.9573 24.8551 19.7149 24.0803 20.2955 22.8251C20.5438 22.2884 20.6335 21.6932 20.6335 21.1003V19.6523H16.2344H15.4162H11.0171Z" fill="white"></path></svg>';
+}
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function $(id) { return document.getElementById(id); }
+
+/* ---------- state ---------- */
+function fresh() {
+  return { openId: "wh", status: {}, result: {}, thread: {}, follow: {}, typing: null, draft: "", focus: false, sheet: null, more: false, dig: "idle", tab: "today", tip: true, last: null };
+}
+var S = fresh();
+var seen = {};
+var timers = [];
+var wideMq = window.matchMedia("(min-width: 900px)");
+function wide() { return wideMq.matches; }
+function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+function byId(id) { for (var i = 0; i < ITEMS.length; i++) if (ITEMS[i].id === id) return ITEMS[i]; return null; }
+function shown(it) { return it.extra === "more" ? S.more : (it.extra === "found" ? S.dig === "done" : true); }
+function core() { return ITEMS.filter(function (it) { return !it.optional; }); }
+function tally() {
+  var c = { done: 0, snoozed: 0, shared: 0, dismissed: 0, mins: 0 };
+  core().forEach(function (it) { var k = S.status[it.id]; if (k) c[k] += 1; else c.mins += it.mins; });
+  c.handled = c.done + c.snoozed + c.shared + c.dismissed;
+  c.total = core().length;
+  c.clear = c.handled === c.total;
+  return c;
+}
+function groupOf(it) { return it.extra || it.type; }
+function groupOrder() {
+  return tally().clear ? ["found", "win", "decide", "more", "teach", "fyi"] : ["decide", "more", "teach", "fyi", "found", "win"];
+}
+function visibleOpen() {
+  var out = [];
+  groupOrder().forEach(function (key) {
+    ITEMS.forEach(function (it) { if (groupOf(it) === key && shown(it) && !S.status[it.id]) out.push(it); });
+  });
+  return out;
+}
+
+/* ---------- pieces ---------- */
+function headHTML() {
+  var c = tally();
+  var days = [["M", "on"], ["T", "on"], ["W", ""], ["T", c.clear ? "on" : "now"], ["F", ""]];
+  return '<div class="hrow"><div class="hello"><span>Thursday, November 26</span><h1>Good morning, Maya</h1></div>' +
+    '<div class="week" role="img" aria-label="Days this week with a cleared sweep">' + days.map(function (d) { return '<span class="' + d[1] + '">' + d[0] + '</span>'; }).join("") + '</div></div>' +
+    '<div class="segs" aria-hidden="true">' + core().map(function (it) { return '<i class="' + (S.status[it.id] ? "on" : "") + '"></i>'; }).join("") + '</div>' +
+    '<div class="hmeta"><span>' + c.handled + ' of ' + c.total + ' done</span><span>' + (c.clear ? "Nothing left today" : "About " + Math.max(1, Math.round(c.mins)) + " min left") + '</span></div>';
+}
+
+function evHTML(it, isWide) {
+  var e = it.ev;
+  if (e.kind === "range") {
+    return '<div class="range"><div class="track"><div class="band" style="left:' + e.bandL + ';width:' + e.bandW + '"></div><div class="lim" style="left:' + e.limL + '"></div><div class="pt" style="left:' + e.dotL + '"></div></div>' +
+      '<div class="legend"><span><i class="k1"></i>' + esc(e.quote) + '</span><span><i class="k2"></i>' + esc(e.usual) + '</span><span><i class="k3"></i>' + esc(e.limit) + '</span></div></div>';
+  }
+  if (e.kind === "compare") {
+    return '<div class="cmp"><div class="hd"><span></span><span>' + esc(e.aName) + '</span><span>' + esc(e.bName) + '</span></div>' +
+      e.rows.map(function (r) { return '<div><span>' + esc(r[0]) + '</span><span>' + esc(r[1]) + '</span><span>' + esc(r[2]) + '</span></div>'; }).join("") + '</div>';
+  }
+  if (e.kind === "dots") {
+    var d = ""; for (var i = 0; i < e.n; i++) d += "<i></i>";
+    return '<div class="dots"><div aria-hidden="true">' + d + '</div><span>' + esc(e.caption) + '</span></div>';
+  }
+  if (e.kind === "steps") {
+    return '<div class="steps">' + e.steps.map(function (p) { return '<div><b>' + esc(p[0]) + '</b><span>' + esc(p[1]) + '</span></div>'; }).join("") + '</div>';
+  }
+  if (e.kind === "badge") {
+    return '<div class="badge" role="img" aria-label="Preview of the image to post"><div class="b1">' + esc(e.client) + '<span>' + esc(e.period) + '</span></div>' +
+      '<div class="b2"><b>' + esc(e.big) + '</b>' + esc(e.line) + '</div><div class="b3">' + roo(16) + esc(e.by) + '</div></div>';
+  }
+  return "";
+}
+
+function extraHTML(it, isWide) {
+  if (!it.then && !it.log) return "";
+  var inner = '<div class="extra">';
+  if (it.then) inner += '<div><h4>If you say yes</h4><ul>' + it.then.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join("") + '</ul></div>';
+  if (it.log) inner += '<div><h4>What Roo did so far</h4><div class="steps wide">' + it.log.map(function (p) { return '<div><b>' + esc(p[0]) + '</b><span>' + esc(p[1]) + '</span></div>'; }).join("") + '</div></div>';
+  inner += '</div>';
+  if (isWide) return inner;
+  return '<details class="more"><summary>What happens next' + (it.log ? ", and what Roo did so far" : "") + ico(P.down, 18) + '</summary>' + inner + '</details>';
+}
+
+function threadHTML(it) {
+  var th = S.thread[it.id] || [], typing = S.typing === it.id;
+  if (!th.length && !typing) return "";
+  return '<div class="thread">' + th.map(function (m, i) {
+    return '<div class="bub ' + (m.me ? "me" : "roo") + '" data-k="m-' + it.id + '-' + i + '">' + esc(m.text) + '</div>';
+  }).join("") + (typing ? '<div class="bub roo wait" role="status" aria-label="Roo is writing"><i></i><i></i><i></i></div>' : "") + '</div>';
+}
+
+function actionsHTML(it) {
+  var follow = S.follow[it.id], typing = S.typing === it.id, h = "";
+  if (follow) {
+    h += '<div class="follow">' + follow.map(function (o, i) {
+      return '<button type="button" class="btn' + (i === 0 ? " solid" : "") + '" data-act="follow" data-id="' + it.id + '" data-i="' + i + '">' + esc(o.label) + '</button>';
+    }).join("") + '</div>';
+  } else if (!typing) {
+    h += '<div class="main"><button type="button" class="btn solid big" data-act="primary" data-id="' + it.id + '">' + esc(it.primary.label) + '</button><div class="chips">' +
+      it.chips.map(function (c, i) { return '<button type="button" class="btn" data-act="chip" data-id="' + it.id + '" data-i="' + i + '">' + esc(c.label) + '</button>'; }).join("") + '</div></div>';
+    h += '<div class="tries"><small>For example</small>' + it.tries.map(function (t, i) {
+      return '<button type="button" data-act="try" data-id="' + it.id + '" data-i="' + i + '">' + esc(t.label) + '</button>';
+    }).join("") + '</div>';
+  }
+  return h;
+}
+
+function cardHTML(it, isWide) {
+  var t = TOPIC[it.topic], list = core(), idx = list.indexOf(it);
+  var pos = idx >= 0 ? "Item " + (idx + 1) + " of " + list.length : "Optional";
+  var h = '<article class="card tp-' + it.topic + (isWide ? " wide" : "") + (S.focus ? " focus" : "") + '" id="card-' + it.id + '" data-k="card-' + it.id + '">';
+  h += '<div class="crow"><span class="chip">' + ico(t[1], 12, 2.2) + '<span>' + t[0] + '</span></span><span class="ref">' + esc(it.ref) + (isWide ? " · " + pos : "") + '</span></div>';
+  h += '<div class="ctitle"><h3>' + esc(it.title) + '</h3><p>' + esc(it.sub) + '</p></div>';
+  h += '<div class="take"><div class="say">' + roo(20) + '<p>' + esc(it.take) + '</p></div>';
+  if (it.note) h += '<div class="amnote"><i aria-hidden="true">' + esc(it.noteBy) + '</i><p>' + esc(it.note) + '</p></div>';
+  h += evHTML(it, isWide) + '</div>';
+  h += extraHTML(it, isWide);
+  h += '<div data-part="thread">' + threadHTML(it) + '</div>';
+  h += '<div data-part="actions">' + actionsHTML(it) + '</div>';
+  h += '<form class="note" data-id="' + it.id + '" autocomplete="off"><input type="text" id="note-' + it.id + '" aria-label="Tell Roo what to do, or ask a question" placeholder="Or tell Roo your way" value="' + esc(S.draft) + '" enterkeyhint="send">' +
+    '<button type="button" aria-label="Dictate a note" data-act="mic" data-id="' + it.id + '">' + ico(P.mic, 20) + '</button>' +
+    '<button type="submit" aria-label="Send to Roo">' + ico(P.up, 20, 2.2) + '</button></form>';
+  h += '<div class="foot">' +
+    '<button type="button" data-act="later" data-id="' + it.id + '">' + ico(P.clock, 16) + '<span>Later</span><kbd>L</kbd></button>' +
+    '<button type="button" data-act="share" data-id="' + it.id + '">' + ico(P.share, 16) + '<span>Share</span><kbd>S</kbd></button>' +
+    '<button type="button" data-act="dismiss" data-id="' + it.id + '">' + ico(P.x, 16) + '<span>Dismiss</span><kbd>X</kbd></button></div>';
+  return h + '</article>';
+}
+
+var MARK = { done: P.check, snoozed: "M12 6v6l4 2", shared: P.right, dismissed: P.x };
+function rowHTML(it, isWide) {
+  var st = S.status[it.id], t = TOPIC[it.topic];
+  if (st) {
+    return '<div class="done' + (st === "done" ? " ok" : "") + '" data-k="done-' + it.id + '"><span class="mark">' + ico(MARK[st], 13, 3) + '</span>' +
+      '<div class="txt"><b>' + esc(it.title) + '</b><span>' + esc(S.result[it.id] || "") + '</span></div>' +
+      '<button type="button" data-act="undo" data-id="' + it.id + '" aria-label="Undo: ' + esc(it.title) + '">Undo</button></div>';
+  }
+  var open = S.openId === it.id;
+  if (open && !isWide) return cardHTML(it, false);
+  return '<div class="swrap tp-' + it.topic + '"><div class="swlab" aria-hidden="true"><span class="a">' + ico(P.check, 16, 2.4) + (it.type === "fyi" ? "Got it" : "Dismiss") + '</span><span class="b">Tomorrow' + ico(P.clock, 16, 2.2) + '</span></div>' +
+    '<button type="button" class="row' + (open ? " sel" : "") + '" data-act="open" data-id="' + it.id + '"' + (open ? ' aria-current="true"' : "") + '><span class="ic">' + ico(t[1], 18) + '</span>' +
+    '<span class="rt"><b>' + esc(it.title) + '</b><span>' + t[0] + ' · ' + esc(it.short) + '</span></span>' + (isWide ? "" : '<span class="chev">' + ico(P.down, 18) + '</span>') + '</button></div>';
+}
+
+function clearHTML() {
+  var c = tally(), parts = [];
+  if (c.done) parts.push(c.done + " answered");
+  if (c.snoozed) parts.push(c.snoozed + " coming back later");
+  if (c.shared) parts.push(c.shared + " with someone else");
+  if (c.dismissed) parts.push(c.dismissed + " dismissed");
+  var h = '<section class="clear" data-k="clear"><div class="big">' + ico(P.check, 28, 2.5) + '</div><h2>All clear</h2><p class="c1">' + parts.join(" · ") + '</p>';
+  if (S.dig === "idle") h += '<p class="c2">That is everything Roo found overnight, most important first. Next sweep tomorrow at 8:00 am.</p><button type="button" class="btn" data-act="dig" style="font-weight:600">Look for more</button>';
+  if (S.dig === "busy") h += '<div class="busy" role="status"><span aria-hidden="true"><i></i><i></i><i></i></span>Going through this week\'s work orders and messages</div>';
+  if (S.dig === "done") h += '<p class="c2">Roo found 3 more. They are extras, so your sweep stays clear.</p>';
+  h += '<p class="c2">Roo needed you 19 times this week, down from 26.</p>';
+  return h + '<button type="button" class="linkbtn" data-act="reset">Start the demo over</button></section>';
+}
+
+function listHTML(isWide) {
+  var c = tally(), h = "";
+  h += '<button type="button" class="demo" data-act="about"><span>' + ico(P.info, 16) + 'Demo with invented data</span><b>What to try</b></button>';
+  if (c.clear && !isWide) h += clearHTML();
+  var extras = ITEMS.filter(function (it) { return it.extra === "more"; });
+  var tipDone = false;
+  groupOrder().forEach(function (key) {
+    if (key === "more" && !S.more) {
+      h += '<button type="button" class="linkrow" data-act="more"><span>' + extras.length + ' more open questions, less urgent</span><b>Show them</b></button>';
+      return;
+    }
+    var list = ITEMS.filter(function (it) { return groupOf(it) === key && shown(it); });
+    if (!list.length) return;
+    var left = list.filter(function (it) { return !S.status[it.id]; }).length;
+    var optional = key === "win" || key === "more" || key === "found";
+    h += '<div class="ghead"><h2>' + GROUP[key] + '</h2><span>' + (!left ? "Done" : (optional ? "Optional" : left + " left")) + '</span></div>';
+    list.forEach(function (it) { h += rowHTML(it, isWide); });
+    if (S.tip && !tipDone && key === "decide" && !c.clear) {
+      tipDone = true;
+      h += '<div class="tip"><span>Swipe a closed card right to clear it, left to bring it back tomorrow.</span><button type="button" data-act="tipclose" aria-label="Hide this tip">' + ico(P.x, 14) + '</button></div>';
+    }
+  });
+  h += '<section class="handled"><h2>Handled without you since yesterday</h2><div><p><b>14</b>work orders closed</p><p><b>9</b>vendors booked</p><p><b>18</b>residents answered</p></div></section>';
+  return h;
+}
+
+function paneHTML() {
+  var c = tally(), it = S.openId ? byId(S.openId) : null, h = "";
+  if (c.clear) h += clearHTML();
+  if (it && !S.status[it.id]) h += cardHTML(it, true);
+  else if (!c.clear) h += '<p class="empty">Pick a card on the left.</p>';
+  h += '<p class="keys">Keys: Enter does what Roo suggests · J and K move between cards · / writes a note · L later · S share · X dismiss · U undo. You can also drag a card on the left: right clears it, left brings it back tomorrow.</p>';
+  return h;
+}
+
+function sheetFor(kind, it) {
+  function opt(label, hint, st, text) { return { label: label, hint: hint, st: st, text: text }; }
+  if (kind === "post") return { title: "Where do you want to post it?", note: "The image and caption open ready to post. Nothing goes out until you post it there.", options: [
+    opt("LinkedIn", "Your company page or your own profile", "done", "Ready on LinkedIn with the image and caption. It goes out when you press Post there."),
+    opt("Facebook", "Your business page", "done", "Ready on Facebook with the image and caption. It goes out when you press Post there."),
+    opt("Save the image", "For your website, an email signature or an owner update", "done", "Image saved and caption copied. Nothing was posted.") ] };
+  if (kind === "dismiss" && it.type === "win") return { title: "Not one to post?", note: "Nothing is shared unless you post it yourself.", options: [
+    opt("Not this one", "Keep telling me about milestones", "dismissed", "Skipped. Nothing was posted."),
+    opt("No milestone cards", "Roo stops showing them", "dismissed", "Understood. No more milestone cards."),
+    opt("The ranking looks wrong", "Roo rechecks and reports back", "dismissed", "Rechecking the ranking. I will tell you what I find tomorrow.") ] };
+  if (kind === "later") { var tail = it.laterTail || ""; return { title: "Bring this back when?", note: it.laterNote || "It will sit at the top of that sweep.", options: [
+    opt("Later today", "2:00 pm", "snoozed", "Back today at 2:00 pm." + tail),
+    opt("Tomorrow morning", "8:00 am, with tomorrow's sweep", "snoozed", "Back tomorrow at 8:00 am." + tail),
+    opt("Monday", "8:00 am", "snoozed", "Back Monday at 8:00 am." + tail) ] }; }
+  if (kind === "share") return { title: "Who should take this?", note: "They get this card with everything you see here, and it leaves your sweep.", options: [
+    opt("Dana Whitfield", "Maintenance coordinator", "shared", "With Dana Whitfield. I will bring it back if there is no answer by 3 pm."),
+    opt("Luis Ortega", "Property manager, east side", "shared", "With Luis Ortega. I will bring it back if there is no answer by 3 pm."),
+    opt("Someone outside the team", "Send a link by text or email. No sign-in needed", "shared", "Link sent. I will bring it back tomorrow if there is no answer.") ] };
+  if (it.type === "decide") return { title: "Take this off your list?", note: "The work order stays open until someone decides.", options: [
+    opt("I will handle it myself", "Roo steps back on this work order", "dismissed", "Yours now. I have stepped back on this work order."),
+    opt("It is already sorted", "Roo checks and closes the loop", "dismissed", "Marked as sorted. I will confirm with the resident and close the loop."),
+    opt("Roo should not have asked", "Roo learns not to ask this again", "dismissed", "Understood. I will not ask about this kind of thing again.") ] };
+  if (it.type === "teach") return { title: "Skip this idea?", note: "Nothing changes in how Roo works.", options: [
+    opt("Not now", "Ask again in a month if it still holds", "dismissed", "Skipped. I will ask again in a month if it still holds."),
+    opt("Do not suggest this again", "Roo drops it for good", "dismissed", "Understood. I will not suggest this again."),
+    opt("The numbers look wrong", "Roo rechecks and reports back", "dismissed", "Rechecking the numbers. I will tell you what I find tomorrow.") ] };
+  return { title: "Clear this one?", note: "It is for your information only.", options: [
+    opt("No action needed", "Just clear it", "dismissed", "Cleared."),
+    opt("Show me fewer like this", "Roo tunes what it tells you", "dismissed", "Understood. Fewer like this from now on.") ] };
+}
+
+function sheetHTML() {
+  if (!S.sheet) return "";
+  var h = '<div class="sheetwrap"><button type="button" class="scrim" aria-label="Close" data-act="sheetclose"></button>';
+  if (S.sheet.kind === "about") {
+    h += '<section class="sheet about" role="dialog" aria-label="About this demo" data-k="sheet-about"><div class="grab" aria-hidden="true"></div>' +
+      '<h2>Daily Sweep, a working demo</h2>' +
+      '<p>Roo is Vendoroo\'s AI maintenance coordinator. Each morning it brings a property manager one short list: decisions on work orders, changes to how Roo works, and updates. You clear it in a few minutes.</p>' +
+      '<p>The company, people, vendors and numbers here are invented. Nothing you do is sent anywhere.</p>' +
+      '<ol><li>Tap the main button on a card. Roo says what happens next, and every answer has an Undo.</li>' +
+      '<li>Answer in your own words, or tap the mic. Try an instruction with “from now on” and Roo offers to save it as a rule.</li>' +
+      '<li><span class="narrowonly">Swipe a closed card: right clears it, left brings it back tomorrow.</span><span class="wideonly">Drag a card in the list, or use the keys shown under the open card.</span></li>' +
+      '<li>Later, Share and Dismiss each ask one short question.</li>' +
+      '<li>Clear all seven to reach All clear, a milestone worth posting, and Look for more.</li></ol>' +
+      '<div class="arow"><button type="button" class="btn solid" data-act="sheetclose">Try it</button><button type="button" class="btn" data-act="theme">' + (isDark() ? "Light mode" : "Dark mode") + '</button><button type="button" class="btn" data-act="reset">Start over</button></div></section>';
+  } else {
+    var it = byId(S.sheet.id), sh = sheetFor(S.sheet.kind, it);
+    h += '<section class="sheet" role="dialog" aria-label="' + esc(sh.title) + '" data-k="sheet-' + S.sheet.kind + '-' + it.id + '"><div class="grab" aria-hidden="true"></div><h2>' + esc(sh.title) + '</h2><p class="sn">' + esc(sh.note) + '</p>' +
+      sh.options.map(function (o, i) { return '<button type="button" class="opt" data-act="pick" data-i="' + i + '"><b>' + esc(o.label) + '</b><span>' + esc(o.hint) + '</span></button>'; }).join("") +
+      '<button type="button" class="cancel" data-act="sheetclose">Cancel</button></section>';
+  }
+  return h + '</div>';
+}
+
+var STUB = {
+  orders: ["Work orders", "The full list of work orders stays here at launch. Over time the sweep takes its place, so this demo leaves it out."],
+  ask: ["Ask Roo", "Ask anything about your portfolio and get an answer with the data behind it. In this demo, ask from the note field on any card."]
+};
+function navHTML(isTop) {
+  var tabs = [["today", "Today", P.today], ["orders", "Work orders", TOPIC.vendors[1]], ["ask", "Ask Roo", P.chat]];
+  return tabs.map(function (t) {
+    return '<button type="button" data-act="tab" data-id="' + t[0] + '"' + (S.tab === t[0] ? ' aria-current="page"' : "") + '>' + (isTop ? "" : ico(t[2], 22)) + '<span>' + t[1] + '</span></button>';
+  }).join("");
+}
+
+/* ---------- render ---------- */
+function markNew(root) {
+  var els = root.querySelectorAll("[data-k]");
+  for (var i = 0; i < els.length; i++) if (!seen[els[i].getAttribute("data-k")]) els[i].classList.add("in");
+}
+function syncSeen() {
+  seen = {};
+  var els = document.querySelectorAll("[data-k]");
+  for (var i = 0; i < els.length; i++) seen[els[i].getAttribute("data-k")] = 1;
+}
+function isDark() {
+  var a = document.documentElement.getAttribute("data-theme");
+  if (a) return a === "dark";
+  return window.matchMedia("(prefers-color-scheme: dark)").matches;
+}
+function render() {
+  var isWide = wide(), today = S.tab === "today";
+  $("cols").hidden = !today;
+  $("stub").hidden = today;
+  if (today) {
+    $("head").innerHTML = headHTML();
+    $("list").innerHTML = listHTML(isWide);
+    $("pane").innerHTML = isWide ? paneHTML() : "";
+  } else {
+    $("stub").innerHTML = '<h2>' + STUB[S.tab][0] + '</h2><p>' + STUB[S.tab][1] + '</p><button type="button" class="btn solid" data-act="tab" data-id="today">Back to today</button>';
+  }
+  $("tabs").innerHTML = navHTML(false);
+  $("topnav").innerHTML = navHTML(true);
+  $("themebtn").innerHTML = ico(isDark() ? P.sun : P.moon, 18);
+  $("sheet").innerHTML = sheetHTML();
+  markNew(document);
+  syncSeen();
+}
+/* Updates only the conversation inside the open card, so the note field keeps its focus. */
+function renderCard(id) {
+  var card = $("card-" + id);
+  if (!card || S.openId !== id) return;
+  var it = byId(id);
+  var th = card.querySelector('[data-part="thread"]'), ac = card.querySelector('[data-part="actions"]');
+  th.innerHTML = threadHTML(it);
+  ac.innerHTML = actionsHTML(it);
+  card.classList.toggle("focus", !!S.focus);
+  markNew(card);
+  syncSeen();
+  var last = ac.lastElementChild || th.lastElementChild;
+  var tgt = (S.follow[id] || S.typing === id) ? (ac.firstElementChild || th) : last;
+  if (tgt && tgt.scrollIntoView) tgt.scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+function showOpen() {
+  var sc = wide() ? $("pane") : $("list");
+  if (wide()) { sc.scrollTop = 0; return; }
+  if (tally().clear && (!S.openId || byId(S.openId).optional) && S.dig !== "done") { sc.scrollTo({ top: 0, behavior: "smooth" }); return; }
+  var card = S.openId && $("card-" + S.openId);
+  if (!card) return;
+  var r = card.getBoundingClientRect(), R = sc.getBoundingClientRect();
+  if (r.top < R.top || r.top > R.top + R.height * 0.35) sc.scrollTo({ top: sc.scrollTop + (r.top - R.top) - 40, behavior: "smooth" });
+}
+
+/* ---------- actions ---------- */
+function finish(id, kind, text, keep) {
+  S.status[id] = kind; S.result[id] = text; S.follow[id] = null; S.last = id;
+  var next = null, i;
+  for (i = 0; i < ITEMS.length && !next; i++) if (!ITEMS[i].optional && !S.status[ITEMS[i].id]) next = ITEMS[i];
+  for (i = 0; i < ITEMS.length && !next; i++) if (ITEMS[i].optional && shown(ITEMS[i]) && !S.status[ITEMS[i].id]) next = ITEMS[i];
+  var stay = !!keep && !!S.openId && S.openId !== id && !S.status[S.openId];
+  if (!stay) { S.openId = next ? next.id : null; S.draft = ""; }
+  S.sheet = null; S.focus = false; S.typing = null;
+  render();
+  if (!stay) showOpen();
+}
+function undo(id) {
+  delete S.status[id]; delete S.result[id]; delete S.thread[id]; delete S.follow[id];
+  S.openId = id; S.draft = ""; S.focus = false;
+  render(); showOpen();
+}
+function youSay(it, text, reply) {
+  (S.thread[it.id] = S.thread[it.id] || []).push({ me: true, text: text });
+  S.follow[it.id] = null; S.draft = ""; S.focus = false; S.typing = it.id;
+  var inp = $("note-" + it.id); if (inp) inp.value = "";
+  renderCard(it.id);
+  later(function () { rooSays(it, reply); }, 750);
+}
+function rooSays(it, reply) {
+  if (S.status[it.id]) return;
+  S.typing = null;
+  if (reply.finish) { finish(it.id, "done", reply.finish); return; }
+  if (reply.sheet) { S.sheet = { kind: reply.sheet, id: it.id }; render(); return; }
+  (S.thread[it.id] = S.thread[it.id] || []).push({ me: false, text: reply.text });
+  S.follow[it.id] = reply.opts || null;
+  if (reply.showTries) S.focus = true;
+  renderCard(it.id);
+}
+function words(s) { return (s.toLowerCase().match(/[a-z]{4,}/g) || []); }
+function replyTo(it, text) {
+  var low = text.toLowerCase().replace(/\s+/g, " ").trim(), i;
+  for (i = 0; i < it.tries.length; i++) if (it.tries[i].label.toLowerCase() === low) return { text: it.tries[i].reply, opts: it.tries[i].opts || null };
+  if (/^(yes|yep|yeah|ok|okay|sure|do it|go ahead|approve|approved|sounds good|agreed?|fine)[.! ]*$/.test(low)) {
+    return it.primary.sheet ? { sheet: it.primary.sheet } : { finish: it.primary.done };
+  }
+  if (/^(no|nope|not now|not yet|not sure|wait|hold on|maybe|hm+|idk)[.! ]*$/.test(low)) {
+    return { text: "No problem. What should I do with this one?", opts: [
+      { label: "Bring it back tomorrow", snooze: true }, { label: "Take it off my list", sheet: "dismiss" }, { label: "Let me explain", clear: true } ] };
+  }
+  var isQ = /\?\s*$/.test(text) || /^(why|what|who|how|when|where|which|is|are|was|were|did|does|do|can|could|should)\b/i.test(text);
+  if (isQ) {
+    var q = it.tries[0], pool = words(q.label), mine = words(text), hit = false;
+    for (i = 0; i < mine.length; i++) if (pool.indexOf(mine[i]) >= 0 && !/^(this|that|what|which|with|have|from|your|they|them|were|does|then)$/.test(mine[i])) hit = true;
+    if (hit) return { text: q.reply, opts: null };
+    return { text: "In the product I would answer that from the work order and its history. This demo has an answer ready for the question below.", showTries: true };
+  }
+  if (/\b(always|never|from now on|going forward|every time|each time|next time|in the future|in future|stop asking|whenever)\b/i.test(text)) {
+    return { text: "I can do that, and save it as a rule so I stop asking: “" + text + "”. Save it?", opts: [
+      { label: "Save the rule", done: "Done, and saved as a rule: “" + text + "”." },
+      { label: once, done: "Done, this time only: “" + text + "”." } ] };
+  }
+  return { text: "Here is what I will do: “" + text + "”. Go ahead?", opts: [
+    { label: "Go ahead", done: "On it: “" + text + "”. I will come back only if something changes." }, rephrase ] };
+}
+function send(it, raw) {
+  var text = String(raw || "").trim();
+  if (!text || S.typing === it.id) return;
+  youSay(it, text.slice(0, 280), replyTo(it, text.slice(0, 280)));
+}
+function openSheet(kind, id) { S.sheet = { kind: kind, id: id }; render(); var d = document.querySelector(".sheet .opt, .sheet .btn"); if (d && wide()) d.focus(); }
+function swipeClear(it) {
+  if (it.type === "decide") return openSheet("dismiss", it.id);
+  if (it.type === "fyi") return finish(it.id, "done", it.primary.done, true);
+  if (it.type === "win") return finish(it.id, "dismissed", "Skipped. Nothing was posted.", true);
+  finish(it.id, "dismissed", "Skipped. I will ask again in a month if it still holds.", true);
+}
+function snooze(it, keep) { finish(it.id, "snoozed", "Back tomorrow at 8:00 am." + (it.laterTail || ""), keep); }
+function setTheme(dark) {
+  document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+  try { localStorage.setItem("sweep-theme", dark ? "dark" : "light"); } catch (e) {}
+}
+function reset() {
+  timers.forEach(clearTimeout); timers = [];
+  S = fresh(); seen = {};
+  render();
+  $("list").scrollTop = 0; $("pane").scrollTop = 0;
+}
+
+var swiped = false;
+function act(name, el) {
+  var id = el.getAttribute("data-id"), i = +el.getAttribute("data-i"), it = id ? byId(id) : null;
+  switch (name) {
+    case "open": if (swiped) return; S.openId = id; S.draft = ""; S.focus = false; render(); showOpen(); break;
+    case "primary": if (it.primary.sheet) openSheet(it.primary.sheet, id); else finish(id, "done", it.primary.done); break;
+    case "chip": var c = it.chips[i]; if (c.done) finish(id, "done", c.done); else youSay(it, c.label, { text: c.ask, opts: c.opts || null }); break;
+    case "follow":
+      var o = (S.follow[id] || [])[i]; if (!o) return;
+      if (o.clear) { S.follow[id] = null; S.focus = true; renderCard(id); var inp = $("note-" + id); if (inp) inp.focus(); }
+      else if (o.sheet) openSheet(o.sheet, id);
+      else if (o.snooze) snooze(it);
+      else finish(id, "done", o.done);
+      break;
+    case "try": send(it, it.tries[i].label); break;
+    case "mic": var f = $("note-" + id); S.draft = it.tries[1].label; if (f) { f.value = S.draft; f.focus(); } break;
+    case "later": case "share": case "dismiss": openSheet(name, id); break;
+    case "undo": undo(id); break;
+    case "pick": var sh = sheetFor(S.sheet.kind, byId(S.sheet.id)).options[i]; finish(S.sheet.id, sh.st, sh.text); break;
+    case "sheetclose": S.sheet = null; render(); break;
+    case "about": S.sheet = { kind: "about" }; render(); break;
+    case "more": S.more = true; if (!S.openId) { for (var k = 0; k < ITEMS.length; k++) if (ITEMS[k].extra === "more") { S.openId = ITEMS[k].id; break; } } render(); break;
+    case "dig":
+      S.dig = "busy"; render();
+      later(function () { S.dig = "done"; for (var k = 0; k < ITEMS.length; k++) if (ITEMS[k].extra === "found" && !S.status[ITEMS[k].id]) { S.openId = ITEMS[k].id; break; } S.draft = ""; S.focus = false; render(); showOpen(); }, 1800);
+      break;
+    case "reset": reset(); break;
+    case "theme": setTheme(!isDark()); render(); break;
+    case "tab": S.tab = id; S.sheet = null; render(); break;
+    case "tipclose": S.tip = false; render(); break;
+  }
+}
+
+document.addEventListener("click", function (e) {
+  var el = e.target.closest ? e.target.closest("[data-act]") : null;
+  if (el) act(el.getAttribute("data-act"), el);
+});
+document.addEventListener("submit", function (e) {
+  var f = e.target;
+  if (!f.classList || !f.classList.contains("note")) return;
+  e.preventDefault();
+  var it = byId(f.getAttribute("data-id")), inp = f.querySelector("input");
+  send(it, inp.value);
+});
+document.addEventListener("input", function (e) {
+  if (e.target.id && e.target.id.indexOf("note-") === 0) S.draft = e.target.value;
+});
+document.addEventListener("focusin", function (e) {
+  if (!e.target.id || e.target.id.indexOf("note-") !== 0) return;
+  S.focus = true;
+  var card = e.target.closest(".card"); if (card) card.classList.add("focus");
+});
+
+/* swipe a closed card: right clears it, left brings it back tomorrow */
+var sw = null;
+function swEnd(cancel) {
+  var w = sw; sw = null;
+  if (!w || !w.moved) return;
+  swiped = true; setTimeout(function () { swiped = false; }, 150);
+  var it = byId(w.id);
+  if (!cancel && w.dx >= 96) { S.tip = false; swipeClear(it); return; }
+  if (!cancel && w.dx <= -96) { S.tip = false; snooze(it, true); return; }
+  w.el.style.transition = ""; w.el.style.transform = "";
+  w.el.parentElement.classList.remove("r", "l");
+}
+$("list").addEventListener("pointerdown", function (e) {
+  var b = e.target.closest ? e.target.closest(".row") : null;
+  if (!b || e.button > 0) return;
+  sw = { id: b.getAttribute("data-id"), x: e.clientX, y: e.clientY, el: b, pid: e.pointerId, moved: false, dx: 0 };
+});
+$("list").addEventListener("pointermove", function (e) {
+  if (!sw || e.pointerId !== sw.pid) return;
+  var dx = e.clientX - sw.x, dy = e.clientY - sw.y;
+  if (!sw.moved) {
+    if (Math.abs(dx) < 8 || Math.abs(dy) > Math.abs(dx)) return;
+    sw.moved = true; sw.el.style.transition = "none";
+    try { sw.el.setPointerCapture(sw.pid); } catch (err) {}
+  }
+  sw.dx = Math.max(-150, Math.min(150, Math.round(dx)));
+  sw.el.style.transform = "translateX(" + sw.dx + "px)";
+  var p = sw.el.parentElement; p.classList.toggle("r", sw.dx > 0); p.classList.toggle("l", sw.dx < 0);
+});
+$("list").addEventListener("pointerup", function () { swEnd(false); });
+$("list").addEventListener("pointercancel", function () { swEnd(true); });
+
+document.addEventListener("keydown", function (e) {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  var tag = e.target.tagName, typing = tag === "INPUT" || tag === "TEXTAREA";
+  if (e.key === "Escape") { if (S.sheet) { S.sheet = null; render(); } else if (typing) e.target.blur(); return; }
+  if (typing || S.sheet || S.tab !== "today") return;
+  var k = e.key.toLowerCase(), it = S.openId ? byId(S.openId) : null, list, i;
+  if (k === "j" || k === "k" || k === "arrowdown" || k === "arrowup") {
+    list = visibleOpen(); if (!list.length) return;
+    i = list.indexOf(it); i = (k === "j" || k === "arrowdown") ? Math.min(list.length - 1, i + 1) : Math.max(0, i - 1);
+    S.openId = list[i].id; S.draft = ""; S.focus = false; render(); showOpen();
+    var row = document.querySelector('.row.sel, #card-' + S.openId); if (row && row.scrollIntoView) row.scrollIntoView({ block: "nearest" });
+    e.preventDefault(); return;
+  }
+  if (k === "u" && S.last && S.status[S.last]) { undo(S.last); return; }
+  if (!it || S.status[it.id]) return;
+  if (k === "enter") {
+    if (tag === "BUTTON" || tag === "A" || tag === "SUMMARY") return;
+    if (S.follow[it.id] || S.typing === it.id) return;
+    e.preventDefault();
+    if (it.primary.sheet) openSheet(it.primary.sheet, it.id); else finish(it.id, "done", it.primary.done);
+  } else if (k === "l") openSheet("later", it.id);
+  else if (k === "s") openSheet("share", it.id);
+  else if (k === "x") openSheet("dismiss", it.id);
+  else if (k === "/") { var inp = $("note-" + it.id); if (inp) { e.preventDefault(); inp.focus(); } }
+});
+
+if (wideMq.addEventListener) wideMq.addEventListener("change", render); else if (wideMq.addListener) wideMq.addListener(render);
+try { var saved = localStorage.getItem("sweep-theme"); if (saved === "dark" || saved === "light") document.documentElement.setAttribute("data-theme", saved); } catch (e) {}
+$("logo").innerHTML = roo(28);
+$("aboutbtn").innerHTML = ico(P.info, 16) + "Demo · invented data";
+render();
+})();
+</script>
+</body>
+</html>
